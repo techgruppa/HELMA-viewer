@@ -25,8 +25,9 @@
     #helma-player-page {
       position: fixed;
       inset: 0;
-      display: grid;
-      place-items: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       background: #000;
       overflow: hidden;
     }
@@ -34,6 +35,7 @@
     #helma-player-frame {
       width: 960px;
       height: 540px;
+      flex: none;
       transform-origin: center center;
     }
 
@@ -122,7 +124,7 @@
     </div>
   </div>
 
-  <script src="./config.js"></script>
+  <script src="./config.js?v=2"></script>
   <script>
   (function () {
     "use strict";
@@ -223,6 +225,7 @@
     }
 
     function renderSlide(index) {
+      fitFrame();
       clearTimeout(state.playerTimer);
       clearInterval(state.clockTimer);
       const activeSlides = state.slides.filter(slide => slide.active !== false);
@@ -354,7 +357,7 @@
 
     function fitFrame() {
       const scale = Math.min(window.innerWidth / CANVAS_WIDTH, window.innerHeight / CANVAS_HEIGHT);
-      frame.style.transform = "scale(" + scale + ")";
+      if (scale > 0) frame.style.transform = "scale(" + scale + ")";
     }
 
     function formatNorwegianTime() {
@@ -400,6 +403,8 @@
     }
 
     window.addEventListener("resize", fitFrame);
+    if (window.ResizeObserver) new ResizeObserver(fitFrame).observe(document.documentElement);
+    window.addEventListener("pageshow", fitFrame);
     fitFrame();
     loadRemoteSlides(true).then(() => {
       if (state.remoteSignature) renderSlide(0);
