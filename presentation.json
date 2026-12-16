@@ -1,0 +1,39 @@
+{
+  "updated": 1797420751311,
+  "data": [
+    {
+      "name": "Velkommen",
+      "duration": 15,
+      "background": "#123e46",
+      "elements": [
+        {
+          "type": "text",
+          "content": "Velkommen",
+          "x": 70,
+          "y": 180,
+          "width": 820,
+          "height": 95,
+          "style": {
+            "fontSize": "72px",
+            "fontWeight": "bold",
+            "color": "#ffffff",
+            "textAlign": "center"
+          }
+        },
+        {
+          "type": "text",
+          "content": "Fontenehuset Asker",
+          "x": 70,
+          "y": 292,
+          "width": 820,
+          "height": 60,
+          "style": {
+            "fontSize": "34px",
+            "color": "#a0e5da",
+            "textAlign": "center"
+          }
+        }
+      ]
+    }
+  ]
+}

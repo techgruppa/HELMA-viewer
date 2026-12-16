@@ -161,7 +161,7 @@
       }
 
       const separator = API_URL.includes("?") ? "&" : "?";
-      return fetch(API_URL + separator + "t=" + Date.now(), { headers: headers() })
+      return fetch(API_URL + separator + "t=" + Date.now(), { headers: headers(), signal: AbortSignal.timeout(20000) })
         .then(response => {
           if (!response.ok) throw new Error("Remote load failed: " + response.status);
           return response.json();
@@ -223,13 +223,15 @@
     }
 
     function renderSlide(index) {
+      clearTimeout(state.playerTimer);
+      clearInterval(state.clockTimer);
       const activeSlides = state.slides.filter(slide => slide.active !== false);
       if (!activeSlides.length) {
         renderStatus("Ingen aktive slides.");
         return;
       }
 
-      if (state.clockTimer) clearInterval(state.clockTimer);
+
       const slide = activeSlides[index % activeSlides.length];
       stage.innerHTML = "";
       stage.style.backgroundColor = slide.background || "#ffffff";
@@ -253,7 +255,6 @@
         });
       }, 1000);
 
-      clearTimeout(state.playerTimer);
       state.playerTimer = setTimeout(() => {
         state.currentIndex = (index + 1) % activeSlides.length;
         renderSlide(state.currentIndex);
@@ -338,12 +339,16 @@
 
     function startPolling() {
       if (state.pollTimer) clearInterval(state.pollTimer);
-      state.pollTimer = setInterval(() => {
-        loadRemoteSlides(false).then(changed => {
+      let busy = false;
+      state.pollTimer = setInterval(async () => {
+        if (busy) return;
+        busy = true;
+        try {
+          const changed = await loadRemoteSlides(false);
           if (!changed) return;
           state.currentIndex = 0;
           renderSlide(0);
-        });
+        } finally { busy = false; }
       }, POLL_MS);
     }
 
@@ -397,7 +402,7 @@
     window.addEventListener("resize", fitFrame);
     fitFrame();
     loadRemoteSlides(true).then(() => {
-      if (state.slides.length) renderSlide(0);
+      if (state.remoteSignature) renderSlide(0);
       startPolling();
     });
   })();
